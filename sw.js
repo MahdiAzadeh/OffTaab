@@ -1,4 +1,4 @@
-const V='offtaab-v16',IMG='offtaab-img',SHELL=['./','./index.html','./style.css?v=16','./app.js?v=16','./config.js?v=16','./manifest.json','./icon-192.png','./icon-512.png'];
+const V='offtaab-v17',IMG='offtaab-img',SHELL=['./','./index.html','./style.css?v=17','./app.js?v=17','./config.js?v=17','./manifest.json','./supabase.js?v=2.45.4','./vazirmatn.woff2?v=33','./icon-192.png','./icon-512.png'];
 const trim=async(c,max)=>{const k=await c.keys();if(k.length>max)await Promise.all(k.slice(0,k.length-max).map(x=>c.delete(x)))};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==IMG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
    const c=await caches.open(IMG),hit=await c.match(r);if(hit)return hit;
    const res=await fetch(r);if(res&&(res.ok||res.type==='opaque')){c.put(r,res.clone());trim(c,200)}return res}
   const c=await caches.open(V);
-  if(u.origin===location.origin&&u.searchParams.has('v')&&/\.(js|css)$/.test(u.pathname)){ // versioned app files: cache-first (instant repeat loads)
+  if(u.origin===location.origin&&u.searchParams.has('v')&&/\.(js|css|woff2)$/.test(u.pathname)){ // versioned app files: cache-first (instant repeat loads)
    const hit=await c.match(r);if(hit)return hit;const res=await fetch(r);if(res&&res.ok)c.put(r,res.clone());return res}
   if(u.origin===location.origin){ // html/manifest/icons: network-first so a new deploy applies at once; cache is the offline fallback
    try{const res=await fetch(r,{cache:'no-store'});if(res&&res.ok)c.put(r,res.clone());return res}

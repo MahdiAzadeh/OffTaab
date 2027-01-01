@@ -1,3 +1,4 @@
+@font-face{font-family:'Vazirmatn';src:url('vazirmatn.woff2?v=33') format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--ink:#1d2342;--mu:#7b7f99;--bd:#ece9fb;--pri:#6c5ce7;--prig:linear-gradient(135deg,#8678ff,#5b4de0);--soft:#f1eeff;--rose:#f2557a;--roseL:#ffe3ea;--peach:#ffb59a;--peachL:#fff0e8;--green:#0b8a52;--greenL:#e0f6ea;--sky:#dcecff;--lav:#e9e2ff;--pink:#ffdce6;--butter:#fff3c9;--card:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{height:100%;background:#f4f1ff}
 body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 32%,var(--bg3) 62%,#fff 100%) fixed;min-height:100%;padding:env(safe-area-inset-top,0) 0 calc(104px + env(safe-area-inset-bottom,0))}

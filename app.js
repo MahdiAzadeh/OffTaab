@@ -71,7 +71,7 @@ function T(m){const t=$('#tb');t.textContent=m;t.style.display='block';clearTime
 const fail=e=>T('❌ '+(e&&e.message?e.message:e));
 function go(v,t){V=v;if(t)SS=t;NAV=true;FRESHV=true;showLd();R();scrollTo(0,0)}
 function loadScript(src){return new Promise((ok,no)=>{const c=document.createElement('script');c.src=src;c.onload=ok;c.onerror=()=>no(new Error('load '+src));document.head.appendChild(c)})}
-async function ensureLib(){if(window.supabase)return true;for(const u of ['https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){try{await loadScript(u);if(window.supabase)return true}catch(e){}}return false}
+async function ensureLib(){if(window.supabase)return true;try{await loadScript('supabase.js?v=2.45.4')}catch(e){}return !!window.supabase}
 async function boot(){
   addEventListener('online',()=>$('#off').hidden=true);addEventListener('offline',()=>$('#off').hidden=false);$('#off').hidden=navigator.onLine;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;head()});addEventListener('appinstalled',()=>{deferred=null;askNotif();head()});
@@ -361,11 +361,11 @@ function geoInner(city,reg,nb){const c=CITIES.find(x=>x.name===city);let h='';
   const nl=c?NBHS.filter(n=>n.city_id===c.id&&(!n.region_id||n.region_id===rid)):[];
   if(nl.length)h+=`<label class="lb">محله</label><select class="in" id="snb"><option value="">انتخاب محله</option>${nl.map(n=>`<option ${n.name===nb?'selected':''}>${esc(n.name)}</option>`).join('')}</select>`;return h}
 function geoChg(){$('#geo').innerHTML=geoInner($('#sci').value,$('#srg')?$('#srg').value:'','')}
-function loadLeaflet(){if(window.L)return Promise.resolve();return LP||(LP=(async()=>{let ok=false;for(const b of ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/','https://unpkg.com/leaflet@1.9.4/dist/']){try{if(!document.querySelector('link[data-lf]')){const l=document.createElement('link');l.rel='stylesheet';l.href=b+'leaflet.css';l.dataset.lf=1;document.head.appendChild(l)}await loadScript(b+'leaflet.js');if(window.L){ok=true;break}}catch(e){document.querySelectorAll('link[data-lf]').forEach(x=>x.remove())}}if(!ok){LP=null;throw new Error('بارگذاری نقشه ممکن نشد')}})())}
+function loadLeaflet(){if(window.L)return Promise.resolve();return LP||(LP=(async()=>{let ok=false;for(const b of ['']){try{if(!document.querySelector('link[data-lf]')){const l=document.createElement('link');l.rel='stylesheet';l.href='leaflet.css?v=1.9.4';l.dataset.lf=1;document.head.appendChild(l)}await loadScript('leaflet.js?v=1.9.4');if(window.L){ok=true;break}}catch(e){document.querySelectorAll('link[data-lf]').forEach(x=>x.remove())}}if(!ok){LP=null;throw new Error('بارگذاری نقشه ممکن نشد')}})())}
 async function openMap(){try{await loadLeaflet()}catch(e){return fail(e)}
   const la=parseFloat($('#lat').value),ln=parseFloat($('#lng').value),has=!isNaN(la)&&!isNaN(ln);
   $('#mo').innerHTML=`<div class="md"><div class="mb"><div class="row" style="margin-bottom:8px"><b>روی نقشه ضربه بزنید تا پین قرار بگیرد</b><button class="ib nf" onclick="cl()">${I('close',18)}</button></div><div id="map" style="height:55vh;border-radius:16px"></div><div class="row" style="margin-top:8px"><button class="btn l" onclick="myLoc()">📍 موقعیت من</button><button class="btn" onclick="okLoc()">✓ تأیید موقعیت</button></div></div></div>`;
-  const B='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/';L.Icon.Default.mergeOptions({iconUrl:B+'marker-icon.png',iconRetinaUrl:B+'marker-icon-2x.png',shadowUrl:B+'marker-shadow.png'});
+  const B='';L.Icon.Default.mergeOptions({iconUrl:B+'marker-icon.png',iconRetinaUrl:B+'marker-icon-2x.png',shadowUrl:B+'marker-shadow.png'});
   const c=has?[la,ln]:[35.6892,51.389];MAP=L.map('map').setView(c,has?16:11);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
   MK=has?L.marker(c,{draggable:true}).addTo(MAP):null;MAP.on('click',e=>setPin(e.latlng));setTimeout(()=>MAP&&MAP.invalidateSize(),250);if(!has)myLoc(true)}
 function setPin(ll){if(MK)MK.setLatLng(ll);else MK=L.marker(ll,{draggable:true}).addTo(MAP)}
