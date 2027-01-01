@@ -76,7 +76,7 @@ async function boot(){
   addEventListener('online',()=>$('#off').hidden=true);addEventListener('offline',()=>$('#off').hidden=false);$('#off').hidden=navigator.onLine;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;head()});addEventListener('appinstalled',()=>{deferred=null;askNotif();head()});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  const c=window.OFFGARDI||{};
+  const c=window.OFFTAAB||{};
   if(!c.url||c.url.startsWith('YOUR_')){$('#app').innerHTML='<div class="box emp">⚙️ اتصال به سوپابیس تنظیم نشده است (config.js).</div>';return}
   if(!(await ensureLib())){$('#app').innerHTML='<div class="box emp">اتصال به سرویس برقرار نشد.<br>اینترنت را بررسی کنید.<br><br><button class="btn" onclick="location.reload()">تلاش دوباره</button></div>';return}
   sb=supabase.createClient(c.url,c.key);
@@ -111,12 +111,12 @@ async function unread(){let q=sb.from('messages').select('*',{count:'exact',head
 function subMsgs(){chan=sb.channel('msgs-'+U.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{const m=p.new;if(m.recipient_id===U.id||(m.recipient_id==null&&PR.role==='admin')){UNR++;head();notify(m.subject||'پیام جدید',(m.body||'').slice(0,100));if(V.endsWith('_msg'))R()}}).subscribe()}
 function notify(t,b){if(!('Notification' in window)||Notification.permission!=='granted')return;const o={body:b,icon:'icon-192.png',dir:'rtl',lang:'fa'};navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(t,o):new Notification(t,o)).catch(()=>{})}
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-async function askNotif(){if(!('Notification' in window))return T('مرورگر شما از اعلان پشتیبانی نمی‌کند');if(Notification.permission==='granted')return T('اعلان‌ها فعال است 🔔');if(Notification.permission==='denied')return T('اعلان‌ها در تنظیمات مرورگر مسدود شده است');const p=await Notification.requestPermission();T(p==='granted'?'اعلان‌ها فعال شد 🔔':'اجازه اعلان داده نشد');if(p==='granted')notify('آف‌گردی','اعلان‌ها با موفقیت فعال شد ✅')}
+async function askNotif(){if(!('Notification' in window))return T('مرورگر شما از اعلان پشتیبانی نمی‌کند');if(Notification.permission==='granted')return T('اعلان‌ها فعال است 🔔');if(Notification.permission==='denied')return T('اعلان‌ها در تنظیمات مرورگر مسدود شده است');const p=await Notification.requestPermission();T(p==='granted'?'اعلان‌ها فعال شد 🔔':'اجازه اعلان داده نشد');if(p==='granted')notify('آفتاب','اعلان‌ها با موفقیت فعال شد ✅')}
 async function inst(){
   if(deferred){deferred.prompt();const c=await deferred.userChoice;deferred=null;head();if(c.outcome==='accepted')askNotif();return}
   if(standalone())return askNotif();
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  $('#mo').innerHTML=`<div class="md" onclick="if(event.target===this)cl()"><div class="mb"><h3>نصب آف‌گردی</h3><p>${ios?'در سافاری دکمه <b>Share</b> را بزنید و <b>Add to Home Screen</b> را انتخاب کنید. بعد از باز کردن برنامه از صفحه اصلی، اعلان‌ها را فعال کنید.':'از منوی مرورگر گزینه <b>Install app</b> یا <b>افزودن به صفحه اصلی</b> را بزنید.'}</p><button class="btn w" onclick="cl();askNotif()">🔔 فعال‌سازی اعلان‌ها</button></div></div>`}
+  $('#mo').innerHTML=`<div class="md" onclick="if(event.target===this)cl()"><div class="mb"><h3>نصب آفتاب</h3><p>${ios?'در سافاری دکمه <b>Share</b> را بزنید و <b>Add to Home Screen</b> را انتخاب کنید. بعد از باز کردن برنامه از صفحه اصلی، اعلان‌ها را فعال کنید.':'از منوی مرورگر گزینه <b>Install app</b> یا <b>افزودن به صفحه اصلی</b> را بزنید.'}</p><button class="btn w" onclick="cl();askNotif()">🔔 فعال‌سازی اعلان‌ها</button></div></div>`}
 
 async function R(){const my=++tok,soft=!NAV;NAV=false;head();if(soft)SOFT++;else{rend++;ldCheck()}
   const st=soft?setTimeout(()=>{const a=$('#app');if(a)a.classList.add('soft')},150):0;
@@ -126,8 +126,8 @@ async function R(){const my=++tok,soft=!NAV;NAV=false;head();if(soft)SOFT++;else
   if(inStoreMode())h=`<div class="note" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>مدیریت فروشگاه «${esc(STORE&&!NEWSTORE?STORE.name:'جدید')}» به‌عنوان مدیر</span><button class="btn s o nf" onclick="exitStore()">بازگشت به پنل مدیر</button></div>`+h;
   try{if(my===tok){$('#app').innerHTML=h;if(V==='stores')ssr();if(V==='s_new'){calUp();calcDp()}if(!soft)await imgsReady()}}
   finally{clearTimeout(st);const a=$('#app');if(a)a.classList.remove('soft');if(soft)SOFT--;else{rend--;ldCheck()}if(my===tok)FRESHV=false}}
-function head(){document.body.dataset.theme=inStoreMode()?'seller':((PR&&PR.role)||'customer');const m=menu(),logo=SET.logo_url?`<img src="${esc(SET.logo_url)}" alt="">`:LOGO;
-  $('.logo').innerHTML=`${logo}<span>آف‌گردی</span>`;
+function head(){document.body.dataset.theme=inStoreMode()?'seller':((PR&&PR.role)||'customer');const m=menu(),logo=SET.logo_url?`<img src="${esc(SET.logo_url)}" alt="">`:'<img src="icon-192.png" alt="">';
+  $('.logo').innerHTML=`${logo}<span>آفتاب</span>`;
   const act=id=>V===id||(V==='s_new'&&id==='s_disc')||(V==='s_stat'&&id==='s_dash')||(V==='s_stores'&&id==='s_store');
   const badge=id=>id.endsWith('_msg')&&UNR?`<b class="bg">${fa(UNR)}</b>`:'';
   const items=m||[['home','home','خانه'],['stores','store','فروشگاه‌ها'],['fav','heart','علاقه‌مندی‌ها'],['c_msg','mail','پیام‌ها']];
@@ -153,7 +153,7 @@ async function enNotif(){await askNotif();R()}
 async function notifs(){if(!U||!PR)return auth();const sup='Notification' in window,perm=sup?Notification.permission:'unsupported';
   if(perm!=='granted')return`<h2>اعلان‌ها</h2><div class="box" style="text-align:center"><div style="font-size:42px">🔔</div><p class="mu">${perm==='denied'?'اعلان‌ها در تنظیمات مرورگر مسدود شده است.':!sup?'مرورگر شما از اعلان پشتیبانی نمی‌کند.':'برای دریافت اعلان پیام‌های جدید، اعلان‌ها را فعال کنید.'}</p>${perm==='default'?'<button class="btn w" onclick="enNotif()">فعال کردن اعلان‌ها</button>':''}</div>`;
   MT='in';const d=await inbox();
-  return`<h2>آرشیو اعلان‌ها</h2>${d.length?d.map(m=>`<div class="box msg ${!m.read_at?'un':''}" onclick="openMsg('${m.id}')"><div><b>${esc(m.subject||'(بدون موضوع)')}</b><div class="mu">از: ${esc((m.sender_name||'پشتیبانی آف‌گردی'))} — ${esc((m.body||'').slice(0,60))}</div></div><span class="mu">${D(m.created_at)}</span></div>`).join(''):'<div class="emp">اعلانی وجود ندارد.</div>'}`}
+  return`<h2>آرشیو اعلان‌ها</h2>${d.length?d.map(m=>`<div class="box msg ${!m.read_at?'un':''}" onclick="openMsg('${m.id}')"><div><b>${esc(m.subject||'(بدون موضوع)')}</b><div class="mu">از: ${esc((m.sender_name||'پشتیبانی آفتاب'))} — ${esc((m.body||'').slice(0,60))}</div></div><span class="mu">${D(m.created_at)}</span></div>`).join(''):'<div class="emp">اعلانی وجود ندارد.</div>'}`}
 async function goReg(){if(!U){AM='up';LM='seller';return go('auth')}return switchMode('seller')}
 async function applyRole(role,user){let r=await sb.rpc('set_active_role',{p_role:role,p_add:false});
   if(r.error&&String(r.error.message).includes('NO_ROLE')){if(!(await askDlg(role==='seller'?'آیا مایلید با همین شماره موبایل به‌عنوان فروشگاه هم ثبت‌نام کنید؟':'آیا مایلید با همین شماره موبایل به‌عنوان مشتری هم ثبت‌نام کنید؟','بله، ثبت‌نام کنم','خیر')))return false;r=await sb.rpc('set_active_role',{p_role:role,p_add:true})}
@@ -198,8 +198,8 @@ async function _fl(id){if(!U||!PR||PR.role!=='customer'){T('برای دنبال 
   if(had){FL.delete(id);delete FLT[id]}else{FL.add(id);FLT[id]=new Date().toISOString()}if(s)s.followers=Math.max(0,(s.followers||0)+(had?-1:1));R();if($('#mo').innerHTML)reMo();
   const {error}=had?await sb.from('store_follows').delete().eq('user_id',U.id).eq('store_id',id):await sb.from('store_follows').insert({user_id:U.id,store_id:id});
   if(error){if(had){FL.add(id);FLT[id]=prev}else{FL.delete(id);delete FLT[id]}if(s)s.followers=Math.max(0,(s.followers||0)+(had?1:-1));R();if($('#mo').innerHTML)reMo();fail(error)}}
-async function share(t,id){const u=location.origin+location.pathname+'#'+t+'='+id,o=t==='d'?DS.find(x=>x.id===id):STS.find(x=>x.id===id),title=o?(o.title||o.name):'OffGardi';
-  try{if(navigator.share){await navigator.share({title,text:title+' — آف‌گردی',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+async function share(t,id){const u=location.origin+location.pathname+'#'+t+'='+id,o=t==='d'?DS.find(x=>x.id===id):STS.find(x=>x.id===id),title=o?(o.title||o.name):'OffTaab';
+  try{if(navigator.share){await navigator.share({title,text:title+' — آفتاب',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(u);T('لینک کپی شد 🔗')}catch(e){prompt('لینک را کپی کنید',u)}}
 async function recView(d){let v=null;try{v=localStorage.getItem('og_vid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('og_vid',v)}}catch(e){v=Math.random().toString(36).slice(2)}
   const {data}=await sb.rpc('record_discount_view',{p_discount:d.id,p_viewer:v});if(typeof data==='number'&&data!==d.view_count){d.view_count=data;if($('#ls'))sr();const e=$('#vw');if(e)e.textContent=fa(data)}}
@@ -421,14 +421,14 @@ async function s_acct(){if(guardS())return auth();const s=await needStore();let 
 // ---------- messages
 async function msgs(){if(!U||!PR)return auth();const isA=PR.role==='admin';
   const tabs=tiles([['in','inbox','دریافتی'+(UNR?' ('+fa(UNR)+')':''),''],['out','send','ارسالی',''],['new','edit','پیام جدید','']],MT,'MT','t3');
-  if(MT==='new'){let to='';if(isA){const {data}=await sb.from('profiles').select('id,name,role,phone').neq('role','admin').order('name');to=`<label class="lb">گیرنده</label><select class="in" id="mt">${(data||[]).map(u=>`<option value="${u.id}" ${MC.to===u.id?'selected':''}>${esc(u.name||fa(u.phone||''))} (${u.role==='seller'?'فروشنده':'مشتری'})</option>`).join('')}</select>`}else to=`<div class="mu" style="margin-bottom:8px">گیرنده: ${esc(MC.toStore?MC.toStore.name+' (فروشگاه)':MC.to?(MC.toName||'کاربر'):'کارشناس پشتیبانی آف‌گردی')}</div>`;
+  if(MT==='new'){let to='';if(isA){const {data}=await sb.from('profiles').select('id,name,role,phone').neq('role','admin').order('name');to=`<label class="lb">گیرنده</label><select class="in" id="mt">${(data||[]).map(u=>`<option value="${u.id}" ${MC.to===u.id?'selected':''}>${esc(u.name||fa(u.phone||''))} (${u.role==='seller'?'فروشنده':'مشتری'})</option>`).join('')}</select>`}else to=`<div class="mu" style="margin-bottom:8px">گیرنده: ${esc(MC.toStore?MC.toStore.name+' (فروشگاه)':MC.to?(MC.toName||'کاربر'):'کارشناس پشتیبانی آفتاب')}</div>`;
     return`<h2>پیام‌ها</h2>${tabs}<div class="box" data-form>${to}<input class="in" id="ms" placeholder="موضوع" maxlength="100" value="${esc(MC.sub||'')}"><textarea class="in" id="mbd" rows="5" maxlength="2000" placeholder="متن پیام"></textarea><button class="btn w" data-save disabled onclick="sendMsg()">ارسال</button></div>`}
   const sel='*';let q=sb.from('messages').select(sel).order('created_at',{ascending:false}).limit(100);
   q=MT==='out'?q.eq('sender_id',U.id):isA?q.or(`recipient_id.is.null,recipient_id.eq.${U.id}`):q.eq('recipient_id',U.id);const {data,error}=await q;if(error)throw error;
   (data||[]).forEach(m=>MC[m.id]=m);
-  return`<h2>پیام‌ها</h2>${tabs}${(data||[]).length?(data||[]).map(m=>`<div class="box msg ${MT==='in'&&!m.read_at?'un':''}" onclick="openMsg('${m.id}')"><div><b>${esc(m.subject||'(بدون موضوع)')}</b><div class="mu">${MT==='out'?'به: '+esc((m.recipient_name||'کارشناس پشتیبانی آف‌گردی')):'از: '+esc((m.sender_name||'پشتیبانی آف‌گردی'))} — ${esc((m.body||'').slice(0,60))}</div></div><span class="mu">${D(m.created_at)}</span></div>`).join(''):'<div class="emp">پیامی وجود ندارد.</div>'}`}
+  return`<h2>پیام‌ها</h2>${tabs}${(data||[]).length?(data||[]).map(m=>`<div class="box msg ${MT==='in'&&!m.read_at?'un':''}" onclick="openMsg('${m.id}')"><div><b>${esc(m.subject||'(بدون موضوع)')}</b><div class="mu">${MT==='out'?'به: '+esc((m.recipient_name||'کارشناس پشتیبانی آفتاب')):'از: '+esc((m.sender_name||'پشتیبانی آفتاب'))} — ${esc((m.body||'').slice(0,60))}</div></div><span class="mu">${D(m.created_at)}</span></div>`).join(''):'<div class="emp">پیامی وجود ندارد.</div>'}`}
 async function openMsg(id){const m=MC[id];if(!m)return;const canReply=MT==='in'&&m.sender_id;
-  $('#mo').innerHTML=`<div class="md" onclick="if(event.target===this)cl()"><div class="mb"><h3>${esc(m.subject||'(بدون موضوع)')}</h3><p class="mu">${MT==='out'?'به: '+esc((m.recipient_name||'کارشناس پشتیبانی آف‌گردی')):'از: '+esc((m.sender_name||'پشتیبانی آف‌گردی'))} · ${D(m.created_at)}</p><p style="white-space:pre-wrap">${esc(m.body)}</p><div class="row">${canReply?`<button class="btn" onclick="cl();MC.to='${m.sender_id}';MC.toName=MC['${m.id}'].sender_name;MC.sub='Re: '+MC['${m.id}'].subject;MT='new';go(mv())">پاسخ</button>`:''}<button class="btn o" onclick="cl()">بستن</button></div></div></div>`;
+  $('#mo').innerHTML=`<div class="md" onclick="if(event.target===this)cl()"><div class="mb"><h3>${esc(m.subject||'(بدون موضوع)')}</h3><p class="mu">${MT==='out'?'به: '+esc((m.recipient_name||'کارشناس پشتیبانی آفتاب')):'از: '+esc((m.sender_name||'پشتیبانی آفتاب'))} · ${D(m.created_at)}</p><p style="white-space:pre-wrap">${esc(m.body)}</p><div class="row">${canReply?`<button class="btn" onclick="cl();MC.to='${m.sender_id}';MC.toName=MC['${m.id}'].sender_name;MC.sub='Re: '+MC['${m.id}'].subject;MT='new';go(mv())">پاسخ</button>`:''}<button class="btn o" onclick="cl()">بستن</button></div></div></div>`;
   if(MT==='in'&&!m.read_at){const {error}=await sb.from('messages').update({read_at:new Date().toISOString()}).eq('id',id);if(!error){m.read_at=1;await unread();head()}}}
 async function sendMsg(){const b=$('#mbd').value.trim();if(!b)return T('متن پیام را بنویسید');const isA=PR.role==='admin',sub=$('#ms').value.trim();let error;
   if(MC.toStore)({error}=await sb.rpc('send_store_message',{p_store:MC.toStore.id,p_subject:sub,p_body:b}));

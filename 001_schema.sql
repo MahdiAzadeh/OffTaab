@@ -1,4 +1,4 @@
--- OffGardi: schema + RLS + RPC
+-- OffTaab: schema + RLS + RPC
 create table public.profiles(
   id uuid primary key references auth.users(id) on delete cascade,
   email text, name text not null default '', phone text,

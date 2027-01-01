@@ -1,4 +1,4 @@
-const V='offgardi-v15',IMG='offgardi-img',SHELL=['./','./index.html','./style.css?v=15','./app.js?v=15','./config.js?v=15','./manifest.json','./icon-192.png','./icon-512.png'];
+const V='offtaab-v16',IMG='offtaab-img',SHELL=['./','./index.html','./style.css?v=16','./app.js?v=16','./config.js?v=16','./manifest.json','./icon-192.png','./icon-512.png'];
 const trim=async(c,max)=>{const k=await c.keys();if(k.length>max)await Promise.all(k.slice(0,k.length-max).map(x=>c.delete(x)))};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==IMG).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
